@@ -989,6 +989,7 @@ public partial class MainWindow
             else
                 Opacity = 1;
         }
+        winSetting?.RefreshHitThroughState();
     }
 
     [DllImport("libX11.so.6")] private static extern IntPtr XOpenDisplay(IntPtr displayName);

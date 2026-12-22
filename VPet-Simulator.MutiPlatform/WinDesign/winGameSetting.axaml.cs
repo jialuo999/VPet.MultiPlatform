@@ -122,7 +122,7 @@ namespace VPet_Simulator.MutiPlatform
             }
             LanguageBox.SelectedItem = LocalizeCore.CurrentCulture;
 
-            HitThroughBox.IsChecked = mw.Set.HitThrough;
+            RefreshHitThroughState();
             PetHelperBox.IsChecked = mw.Set.PetHelper;
 
             if (mw.Set.StartRecordLast == true)
@@ -1812,15 +1812,30 @@ private static async Task DeleteWorkshopDraftAsync(CoreMOD mods, ulong draftItem
             mw.Main.EventTimer_Elapsed();
         }
 
+        internal void RefreshHitThroughState()
+        {
+            var allowChange = AllowChange;
+            AllowChange = false;
+            try
+            {
+                HitThroughBox.IsChecked = mw.HitThrough;
+            }
+            finally
+            {
+                AllowChange = allowChange;
+            }
+        }
+
         private void HitThroughBox_Checked(object? sender, RoutedEventArgs e)
         {
             if (!AllowChange)
                 return;
+            var hitThrough = HitThroughBox.IsChecked ?? false;
             mw.Set["v"][(gbol)"HitThrough"] = true;
-            mw.Set.HitThrough = HitThroughBox.IsChecked ?? false;
-            if (HitThroughBox.IsChecked ?? false != mw.HitThrough)
+            mw.Set.HitThrough = hitThrough;
+            if (hitThrough != mw.HitThrough)
                 mw.SetTransparentHitThrough();
-            if (HitThroughBox.IsChecked ?? false)
+            if (hitThrough)
                 PetHelperBox.IsChecked = true;
         }
 
