@@ -440,6 +440,12 @@ public partial class Main : UserControl, GraphHelper.IMoveHost, IDisposable
     /// </summary>
     private Point lastPointerPosition;
 
+
+    /// <summary>合成器在按住鼠标期间使用按下时的表面坐标原点。</summary>
+    public bool UseGrabRelativeWindowDrag { get; set; }
+    private PixelPoint pressWindowPosition;
+
+
     /// <summary>
     /// 自动加载触摸事件
     /// </summary>
@@ -514,6 +520,8 @@ public partial class Main : UserControl, GraphHelper.IMoveHost, IDisposable
             return;
         var point = e.GetCurrentPoint(MainGrid);
         lastPointerPosition = point.Position;
+        if (point.Properties.IsLeftButtonPressed && TopLevel.GetTopLevel(this) is Window window)
+            pressWindowPosition = window.Position;
 
         if (point.Properties.IsRightButtonPressed)
         {
@@ -626,16 +634,34 @@ public partial class Main : UserControl, GraphHelper.IMoveHost, IDisposable
             return;
         }
 
-        var x = lastPointerPosition.X - Core.Graph!.GraphConfig!.RaisePoint[(int)Core.Save!.Mode].X;
-        var y = lastPointerPosition.Y - Core.Graph!.GraphConfig!.RaisePoint[(int)Core.Save!.Mode].Y;
-        if (Math.Abs(x) < 1)
-            x = 0;
-        if (Math.Abs(y) < 1)
-            y = 0;
-        Core.Controller!.MoveWindows(x, y);
-        if (Math.Abs(x) + Math.Abs(y) > 20 && rasetype >= 1)
-            rasetype = 0;
+        MoveRaisedWindow();
     }
+
+    private void MoveRaisedWindow()
+        {
+            var anchor = Core.Graph!.GraphConfig!.RaisePoint[(int)Core.Save!.Mode];
+            if (UseGrabRelativeWindowDrag && isPress && TopLevel.GetTopLevel(this) is Window window &&
+                MainGrid.TranslatePoint(lastPointerPosition, window) is { } pointer &&
+                MainGrid.TranslatePoint(anchor, window) is { } grip)
+            {
+                //跨平台: niri 的隐式抓取保留按下时的坐标原点，不能把同一个偏移反复叠加。
+                window.Position = new PixelPoint(
+                    pressWindowPosition.X + (int)Math.Round((pointer.X - grip.X) * window.DesktopScaling),
+                    pressWindowPosition.Y + (int)Math.Round((pointer.Y - grip.Y) * window.DesktopScaling));
+            }
+            else
+            {
+                var dx = lastPointerPosition.X - anchor.X;
+                var dy = lastPointerPosition.Y - anchor.Y;
+                Core.Controller!.MoveWindows(Math.Abs(dx) < 1 ? 0 : dx, Math.Abs(dy) < 1 ? 0 : dy);
+            }
+
+            var x = lastPointerPosition.X - anchor.X;
+            var y = lastPointerPosition.Y - anchor.Y;
+            if (Math.Abs(x) + Math.Abs(y) > 20 && rasetype >= 1)
+                rasetype = 0;
+        }
+
 
     private void MainGrid_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
@@ -765,13 +791,12 @@ public partial class Main : UserControl, GraphHelper.IMoveHost, IDisposable
     /// </summary>
     public void DisplayRaised()
     {
-        var x = lastPointerPosition.X - Core.Graph!.GraphConfig!.RaisePoint[(int)Core.Save!.Mode].X;
-        var y = lastPointerPosition.Y - Core.Graph!.GraphConfig!.RaisePoint[(int)Core.Save!.Mode].Y;
-        if (Math.Abs(x) < 1)
-            x = 0;
-        if (Math.Abs(y) < 1)
-            y = 0;
-        Core.Controller!.MoveWindows(x, y);
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Invoke(DisplayRaised);
+            return;
+        }
+        MoveRaisedWindow();
         rasetype = 0;
         DisplayRaising();
     }

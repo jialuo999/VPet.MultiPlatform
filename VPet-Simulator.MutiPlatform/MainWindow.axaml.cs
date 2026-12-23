@@ -2,6 +2,8 @@ using System.Net.Http;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Platform;
+using Avalonia.Platform;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -58,6 +60,16 @@ public partial class MainWindow : Window
     /// <param name="prefixsave">存档前缀</param>
     /// <param name="basemw">基础窗口</param>
     public MainWindow(string? prefixsave, MainWindow? basemw = null)
+        : this(PlatformManager.CreateWindow(), prefixsave, basemw)
+    {
+    }
+
+    /// <summary>跨平台: 使用指定平台窗口，保留原有存档和初始化流程。</summary>
+    /// <param name="impl">平台窗口实现。</param>
+    /// <param name="prefixsave">存档前缀。</param>
+    /// <param name="basemw">基础窗口。</param>
+    public MainWindow(IWindowImpl impl, string? prefixsave, MainWindow? basemw = null)
+        : base(impl)
     {
         PrefixSave = prefixsave ?? "";
         if (prefixsave != string.Empty && !PrefixSave.StartsWith("-"))
@@ -632,7 +644,15 @@ public partial class MainWindow : Window
             Set.Save();
         Log($"动画扫描完成, 耗时={(DateTime.Now - started).TotalSeconds:0.0}秒 个数={petloader.GraphCount}");
         Core.Graph.GraphFailed += Graph_GraphFailed;
-        Main = new Main(Core) { UseSystemWindowDrag = !MWController.CanPositionWindow };
+        Main = new Main(Core)
+        {
+            UseSystemWindowDrag = !MWController.CanPositionWindow,
+            //跨平台: niri 的 layer 窗口在隐式鼠标抓取中保持按下时的输入坐标原点。
+            UseGrabRelativeWindowDrag = PlatformImpl?.TryGetFeature(typeof(Avalonia.Wayland.IWaylandLayerPositioningFeature))
+                is Avalonia.Wayland.IWaylandLayerPositioningFeature
+                && Array.Exists((Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "").Split(':'),
+                    name => string.Equals(name, "niri", StringComparison.OrdinalIgnoreCase)),
+        };
         AttachVoicePlayer();
         Main.Load_2_TouchEvent();
 
