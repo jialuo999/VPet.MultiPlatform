@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Wayland;
 using System;
 
 namespace VPet_Simulator.MutiPlatform;
@@ -9,7 +10,10 @@ internal static class WindowPositioning
 {
     // 同时存在 DISPLAY 和 WAYLAND_DISPLAY 时也必须按实际窗口后端判断。
     public static bool CanPosition(Window window) => !OperatingSystem.IsLinux()
-        || window.TryGetPlatformHandle()?.HandleDescriptor == "XID";
+        || window.TryGetPlatformHandle()?.HandleDescriptor == "XID"
+        || window.PlatformImpl?.TryGetFeature(typeof(IWaylandLayerPositioningFeature))
+            is IWaylandLayerPositioningFeature;
+
 
     public static void SetPosition(Window window, double left, double top, double scaling)
     {
