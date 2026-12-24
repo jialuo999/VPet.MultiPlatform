@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using Avalonia.Wayland;
 using Avalonia.Styling;
 using LinePutScript;
 using LinePutScript.Converter;
@@ -925,6 +926,7 @@ public partial class MainWindow
     /// </summary>
     /// Windows 使用 WS_EX_TRANSPARENT；Linux (X11/XWayland) 通过 XShape 清空/恢复输入区域。
     /// 原生 Wayland 与 macOS 保留菜单和状态切换，不提供系统级穿透。
+    /// (test) Linux 的 Wayland layer 窗口通过平台能力设置输入区域; 
     public void SetTransparentHitThrough()
     {
         HitThrough = !HitThrough;
@@ -937,6 +939,12 @@ public partial class MainWindow
                 : exStyle & ~(long)Win32.ExtendedWindowStyles.WS_EX_TRANSPARENT;
             Win32.User32.SetWindowLongPtr(handle, Win32.GetWindowLongFields.GWL_EXSTYLE, (IntPtr)(int)exStyle);
         }
+        else if (OperatingSystem.IsLinux()
+            && PlatformImpl?.TryGetFeature(typeof(IWaylandSurfaceHitTestFeature)) is IWaylandSurfaceHitTestFeature hitTest)
+        {
+            hitTest.SetHitTestVisible(!HitThrough);
+        }
+
         else if (OperatingSystem.IsLinux() && TryGetPlatformHandle() is { HandleDescriptor: "XID", Handle: var xid } && xid != IntPtr.Zero)
         {
             try
