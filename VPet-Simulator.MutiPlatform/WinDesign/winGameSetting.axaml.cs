@@ -121,7 +121,6 @@ namespace VPet_Simulator.MutiPlatform
                 LanguageBox.Items.Add(v);
             }
             LanguageBox.SelectedItem = LocalizeCore.CurrentCulture;
-
             RefreshHitThroughState();
             PetHelperBox.IsChecked = mw.Set.PetHelper;
 

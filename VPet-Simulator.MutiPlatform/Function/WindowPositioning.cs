@@ -14,6 +14,11 @@ internal static class WindowPositioning
         || window.PlatformImpl?.TryGetFeature(typeof(IWaylandLayerPositioningFeature))
             is IWaylandLayerPositioningFeature;
 
+   // niri 的 layer 窗口在隐式鼠标抓取中保持按下时的输入坐标原点。
+    public static bool UseGrabRelativeWindowDrag(Window window) =>
+        window.PlatformImpl?.TryGetFeature(typeof(IWaylandLayerPositioningFeature)) is IWaylandLayerPositioningFeature
+        && Array.Exists((Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "").Split(':'),
+            name => string.Equals(name, "niri", StringComparison.OrdinalIgnoreCase));
 
     public static void SetPosition(Window window, double left, double top, double scaling)
     {

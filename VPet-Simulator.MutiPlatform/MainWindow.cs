@@ -930,6 +930,7 @@ public partial class MainWindow
     public void SetTransparentHitThrough()
     {
         HitThrough = !HitThrough;
+        Set.HitThrough = HitThrough;
         NotifyIcon_HitThrough.IsChecked = HitThrough;
         if (OperatingSystem.IsWindows() && TryGetPlatformHandle()?.Handle is { } handle && handle != IntPtr.Zero)
         {

@@ -366,17 +366,20 @@ public partial class winMutiPlayer : VPetWindow, IMPWindows
     public event Action<ulong>? OnMemberJoined;
     private void SteamMatchmaking_OnLobbyMemberJoined(Lobby lobby, Friend friend)
     {
-        if (lobby.Id == lb.Id && MPFriends.Find(x => x.friend.Id == friend.Id) == null)
-        { //如果有未处理的退出,不管
-            Log("好友{0}已加入访客表".Translate(friend.Name));
-            var mpf = new MPFriends(this, mw, lb, friend);
-            MPFriends.Add(mpf);
-            mpf.Show();
-            var mpuc = new MPUserControl(this, mpf);
-            MUUCList.Children.Add(mpuc);
-            MPUserControls.Add(mpuc);
-            OnMemberJoined?.Invoke(friend.Id);
-        }
+        Dispatcher.Invoke(() =>
+        {
+            if (isOPEN && lobby.Id == lb.Id && MPFriends.Find(x => x.friend.Id == friend.Id) == null)
+            { //如果有未处理的退出,不管
+                Log("好友{0}已加入访客表".Translate(friend.Name));
+                var mpf = new MPFriends(this, mw, lb, friend);
+                MPFriends.Add(mpf);
+                mpf.Show();
+                var mpuc = new MPUserControl(this, mpf);
+                MUUCList.Children.Add(mpuc);
+                MPUserControls.Add(mpuc);
+                OnMemberJoined?.Invoke(friend.Id);
+            }
+        });
     }
     private void LoopP2PPacket()
     {

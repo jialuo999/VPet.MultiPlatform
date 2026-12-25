@@ -69,7 +69,7 @@ public partial class App : Application
             var prefix = MultiPetStore.ReadPrefixArgument(Args)
                 ?? MultiPetStore.ReadStartupMarker(AppPaths.DataRoot)
                 ?? string.Empty;
-            desktop.MainWindow = CreatePet(prefix);
+            desktop.MainWindow = new MainWindow(prefix);
 
             // 关掉最后一只才退出: 多开时关掉其中一只不该把别的也带走
             desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnExplicitShutdown;
@@ -147,28 +147,5 @@ public partial class App : Application
             new winReport(MainWindow, errstr).Show();
             return;
         }
-    }
-
-    private static MainWindow CreatePet(string prefix)
-    {
-        Dispatcher.UIThread.VerifyAccess();
-        //跨平台: IsSupported 只在原生 Wayland 后端初始化后设置，普通窗口仍走原路径。
-        if (OperatingSystem.IsLinux() && WaylandLayerShell.IsSupported)
-        {
-            var impl = WaylandLayerShell.CreateWindowImpl(new LayerShellOptions
-            {
-                Layer = LayerShellLayer.Top,
-                Anchor = LayerShellAnchor.Top | LayerShellAnchor.Left,
-                ExclusiveZone = -1,
-                KeyboardInteractivity = LayerShellKeyboardInteractivity.None,
-                Width = 250,
-                Height = 250,
-                Namespace = "vpet",
-            });
-            return new MainWindow(impl, prefix);
-        }
-
-        //退出由 MainWindow.Exit 负责: 最后一只关掉时它会 desktop.Shutdown(), 多开时只把自己摘掉 (与 Windows 版同一套流程)
-        return new MainWindow(prefix);
     }
 }

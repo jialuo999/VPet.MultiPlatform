@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using LinePutScript;
 using LinePutScript.Localization;
@@ -76,6 +77,12 @@ public partial class MPFriends : Window, IMPFriend
     public new string Name => friend.Name;
 
     public MPFriends(winMutiPlayer wmp, MainWindow mw, Lobby lb, Friend friend)
+        : this(PetWindowPlatformFactory.CreatePetImpl($"visitor:{friend.Id}"), wmp, mw, lb, friend)
+    {
+    }
+
+    private MPFriends(IWindowImpl impl, winMutiPlayer wmp, MainWindow mw, Lobby lb, Friend friend)
+        : base(impl)
     {
         this.wmp = wmp;
         this.mw = mw;
@@ -396,7 +403,11 @@ public partial class MPFriends : Window, IMPFriend
 
             //跨平台: 跨平台的 PetLoader.Graph 没有 Dispatcher 参数; 消息栏/工具栏由 Main 的构造函数建好并挂在 UIGrid 上, 不用再建
             Core.Graph = petloader.Graph(mw.Set.Resolution);
-            Main = new Main(Core) { UseSystemWindowDrag = !mw.MWController.CanPositionWindow };
+            Main = new Main(Core)
+            {
+                UseSystemWindowDrag = !WindowPositioning.CanPosition(this),
+                UseGrabRelativeWindowDrag = WindowPositioning.UseGrabRelativeWindowDrag(this),
+            };
             Core.TouchEvent.Add(new TouchArea(Core.Graph!.GraphConfig.TouchHeadLocate, Core.Graph!.GraphConfig.TouchHeadSize, () => { DisplayTouchHead(); return true; }));
             Core.TouchEvent.Add(new TouchArea(Core.Graph!.GraphConfig.TouchBodyLocate, Core.Graph!.GraphConfig.TouchBodySize, () => { DisplayTouchBody(); return true; }));
             for (int i = 0; i < 4; i++)

@@ -7,6 +7,7 @@ namespace VPet_Simulator.MutiPlatform;
 
 internal static class Program
 {
+    internal static bool UseNativeWayland { get; private set; }
     [STAThread]
     public static void Main(string[] args)
     {
@@ -35,9 +36,17 @@ internal static class Program
             .UsePlatformDetect()
             .LogToTrace();
         var arguments = new LPS_D();
-        foreach (var argument in App.Args)
-            arguments.Add(new Line(argument));
-        if (OperatingSystem.IsLinux() && arguments.ContainsLine("wayland"))
+        for (var i = 0; i < App.Args.Length; i++)
+        {
+            if (App.Args[i] == "--prefix" && i + 1 < App.Args.Length)
+            {
+                i++;
+                continue;
+            }
+            arguments.Add(new Line(App.Args[i]));
+        }
+        UseNativeWayland = OperatingSystem.IsLinux() && arguments.ContainsLine("wayland");
+        if (UseNativeWayland)
             builder.UseWayland();
         return builder;
     }

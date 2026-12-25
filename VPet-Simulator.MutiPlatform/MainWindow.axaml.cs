@@ -2,7 +2,6 @@ using System.Net.Http;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Platform;
 using Avalonia.Platform;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
@@ -60,7 +59,7 @@ public partial class MainWindow : Window
     /// <param name="prefixsave">存档前缀</param>
     /// <param name="basemw">基础窗口</param>
     public MainWindow(string? prefixsave, MainWindow? basemw = null)
-        : this(PlatformManager.CreateWindow(), prefixsave, basemw)
+        : this(PetWindowPlatformFactory.CreatePetImpl($"pet:{prefixsave}"), prefixsave, basemw)
     {
     }
 
@@ -166,7 +165,7 @@ public partial class MainWindow : Window
         // control position inside bounds
         MWController = new MWController(this);
         Core.Controller = MWController;
-        Log($"窗口后端={TryGetPlatformHandle()?.HandleDescriptor ?? "Wayland"} 全局定位={MWController.CanPositionWindow}");
+        Log($"窗口实现={PlatformImpl?.GetType().FullName} 句柄类型={TryGetPlatformHandle()?.HandleDescriptor ?? "无"} 全局定位={MWController.CanPositionWindow}");
         ApplyAllWorkspaces();
         _ = Task.Run(() =>
         {
@@ -648,10 +647,7 @@ public partial class MainWindow : Window
         {
             UseSystemWindowDrag = !MWController.CanPositionWindow,
             //跨平台: niri 的 layer 窗口在隐式鼠标抓取中保持按下时的输入坐标原点。
-            UseGrabRelativeWindowDrag = PlatformImpl?.TryGetFeature(typeof(Avalonia.Wayland.IWaylandLayerPositioningFeature))
-                is Avalonia.Wayland.IWaylandLayerPositioningFeature
-                && Array.Exists((Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") ?? "").Split(':'),
-                    name => string.Equals(name, "niri", StringComparison.OrdinalIgnoreCase)),
+            UseGrabRelativeWindowDrag = WindowPositioning.UseGrabRelativeWindowDrag(this),
         };
         AttachVoicePlayer();
         Main.Load_2_TouchEvent();
@@ -1506,8 +1502,15 @@ public partial class MainWindow : Window
             Main.Display(GraphType.Shutdown, AnimatType.Single, () => Dispatcher.Invoke(base.Close));
         }
     }
+    private ProcessStartInfo? _restartStartInfo;
+
     public void Restart()
     {
+        // 在 Close 释放平台窗口前保存重启所需的后端与存档信息。
+        var assemblyPath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+        _restartStartInfo = PetProcessStartInfo.Create(
+            Environment.ProcessPath ?? Path.ChangeExtension(assemblyPath, "exe"),
+            assemblyPath, Program.UseNativeWayland, PrefixSave);
         this.Closed -= Window_Closed;
         this.Closed += Restart_Closed;
         base.Close();
@@ -1526,17 +1529,7 @@ public partial class MainWindow : Window
         Save();
         if (App.MainWindows.Count == 1)
         {
-            //跨平台: 可执行文件路径从 Environment.ProcessPath 取 (Linux/macOS 上没有 .exe)
-            var psi = new ProcessStartInfo
-            {
-                FileName = Environment.ProcessPath ?? System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, "exe"),
-                UseShellExecute = true
-            };
-            if (Path.GetFileNameWithoutExtension(psi.FileName) == "dotnet")
-                psi.ArgumentList.Add(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            if (OperatingSystem.IsLinux() && !MWController.CanPositionWindow)
-                psi.ArgumentList.Add("wayland");
-            Process.Start(psi);
+            Process.Start(_restartStartInfo ?? throw new InvalidOperationException("Restart launch state was not captured."));
         }
         else
         {
