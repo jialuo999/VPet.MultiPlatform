@@ -1350,7 +1350,6 @@ public partial class MainWindow : Window
     {
         MGrid.Width = BodySize * Set.ZoomLevel;
         Width = BodySize * Set.ZoomLevel;
-        Height = BodySize * Set.ZoomLevel;
         Topmost = Set.TopMost;
     }
 
@@ -1359,9 +1358,8 @@ public partial class MainWindow : Window
         Set.ZoomLevel = zl;
         //this.Height = 500 * zl;
         MGrid.Width = 500 * zl;
-        //跨平台: 窗口尺寸也要跟着 (WPF 那边靠 SizeToContent)
+        //跨平台: 窗口宽度也要跟着 (高度靠 SizeToContent, 与 WPF 那边一致)
         Width = BodySize * zl;
-        Height = BodySize * zl;
         if (petHelper != null)
         {
             petHelper.Width = 50 * zl;

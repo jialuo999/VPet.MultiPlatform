@@ -13,7 +13,7 @@
     跨平台版打算由 MOD 通过统一契约提供播放器, 宿主自己不内置音频后端(尚未落地).
     -->
     <Viewbox>
-        <Grid x:Name="MainGrid" Width="500" Height="500">
+        <Grid x:Name="MainGrid" Width="500">
             <Grid x:Name="UIGrid_Back" VerticalAlignment="Top" Width="500" />
             <Decorator x:Name="PetGrid" Height="500" VerticalAlignment="Top" Width="500" x:FieldModifier="public" />
             <Decorator x:Name="PetGrid2" Height="500" VerticalAlignment="Top" Width="500" x:FieldModifier="public" IsVisible="False" />
