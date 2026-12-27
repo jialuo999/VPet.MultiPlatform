@@ -59,7 +59,7 @@ public partial class MainWindow : Window
     /// <param name="prefixsave">存档前缀</param>
     /// <param name="basemw">基础窗口</param>
     public MainWindow(string? prefixsave, MainWindow? basemw = null)
-        : this(PetWindowPlatformFactory.CreatePetImpl($"pet:{prefixsave}"), prefixsave, basemw)
+        : this(PetWindowPlatformFactory.CreatePetImpl(), prefixsave, basemw)
     {
     }
 
