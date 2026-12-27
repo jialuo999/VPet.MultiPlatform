@@ -77,7 +77,7 @@ public partial class MPFriends : Window, IMPFriend
     public new string Name => friend.Name;
 
     public MPFriends(winMutiPlayer wmp, MainWindow mw, Lobby lb, Friend friend)
-        : this(PetWindowPlatformFactory.CreatePetImpl($"visitor:{friend.Id}"), wmp, mw, lb, friend)
+        : this(PetWindowPlatformFactory.CreatePetImpl(), wmp, mw, lb, friend)
     {
     }
 
