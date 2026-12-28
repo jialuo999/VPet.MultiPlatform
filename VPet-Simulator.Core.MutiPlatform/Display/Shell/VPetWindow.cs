@@ -1,11 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using System;
@@ -254,7 +256,11 @@ public partial class VPetWindow : Window
         set => Position = new PixelPoint(Position.X, (int)Math.Round(value * RenderScaling));
     }
 
-    public VPetWindow()
+    public VPetWindow() : this(PlatformManager.CreateWindow())
+    {
+    }
+
+    public VPetWindow(IWindowImpl impl) : base(impl)
     {
         WindowDecorations = WindowDecorations.None;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
