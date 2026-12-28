@@ -109,7 +109,6 @@ namespace VPet_Simulator.MutiPlatform
         }
         private void Image_MouseLeftButtonUp(object? sender, PointerReleasedEventArgs e)
         {
-            layerDragActive = false;
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             isclick = false;
@@ -118,10 +117,16 @@ namespace VPet_Simulator.MutiPlatform
                 Cursor = new Cursor(StandardCursorType.Arrow);
                 SetOpacity(isdragmove.Value);
                 isdragmove = null;
+                if (!layerDragActive)
+                {
+                    x = Left - mw.Left;
+                    y = Top - mw.Top;
+                }
                 mw.Set.PetHelpLeft = Math.Max(Math.Min(x / mw.Width, 1.1), -.1);
                 mw.Set.PetHelpTop = Math.Max(Math.Min(y / mw.Width, 1.1), -.1);
 
                 ReloadLocation();
+                layerDragActive = false;
                 return;
             }
             mw.SetTransparentHitThrough();
