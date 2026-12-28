@@ -28,10 +28,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Avalonia" Version="12.1.6" />
-		<PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
-		<PackageReference Include="Avalonia.Wayland" Version="12.1.6" />
-		<PackageReference Include="Avalonia.Themes.Simple" Version="12.1.6" />
+		<PackageReference Include="Avalonia" Version="12.3.999" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.3.999" />
+		<PackageReference Include="Avalonia.Wayland" Version="12.3.999" />
+		<PackageReference Include="Avalonia.Themes.Simple" Version="12.3.999" />
 		<PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
 	</ItemGroup>
