@@ -1,7 +1,7 @@
 > **Fork notice**
 > Original repository: [LorisYounger/VPet.MultiPlatform](https://github.com/LorisYounger/VPet.MultiPlatform). This repository is a fork; the main changes are `zwlr_layer_shell_v1` layer-surface support on Wayland and the click-through helper marker adjustments.
-> Build this fork: `git clone --recurse-submodules https://github.com/jialuo999/VPet.MultiPlatform.git`, then `dotnet build` with the .NET 10 SDK. The desktop app depends on `12.3.999` packages from an unofficial Avalonia fork (MIT, original copyright notice and NOTICE preserved); see `NuGet.config` for the package source.
-> Local two-repo development: `dotnet build VPet.MultiPlatform.slnx -p:UseLocalAvalonia=true -p:AvaloniaSourceRoot=<local Avalonia source dir>`. No user-level configuration needed.
+> Build this fork: `git clone --recurse-submodules https://github.com/jialuo999/VPet.MultiPlatform.git`, install the .NET 10 SDK, run `./build.sh` to fetch a pinned revision of the [jialuo999/Avalonia](https://github.com/jialuo999/Avalonia) source, then `dotnet build`. The desktop app compiles that Avalonia fork directly via project references (MIT, original copyright notice and NOTICE preserved); no unofficial NuGet packages are needed.
+> To use an existing local Avalonia checkout: `dotnet build VPet.MultiPlatform.slnx -p:AvaloniaSourceRoot=<local Avalonia source dir>`. No user-level configuration needed.
 > The source code remains Apache License 2.0; the bundled official pet animations and image assets belong to the VUP-Simulator team and are subject to the animation copyright terms in the main repository.
 > Everything below the rule is the original upstream README, unmodified; this notice is authoritative for building this fork.
 
