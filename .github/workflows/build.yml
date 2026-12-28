@@ -20,5 +20,8 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Fetch Avalonia source
+        run: ./build.sh
+
       - name: Build
-        run: dotnet build VPet.MultiPlatform.slnx
+        run: dotnet build VPet.MultiPlatform.slnx -p:SteamworksBinding=Posix -p:OsslSignCodeDirectory=${{ github.workspace }}/VPet-Simulator.MutiPlatform/Lib/osslsigncode/linux-x64

@@ -1,12 +1,13 @@
 <Project>
   <!--
-    Build against the published Avalonia layer-shell fork packages by default.
-    Pass UseLocalAvalonia=true and AvaloniaSourceRoot to develop against a
-    local Avalonia working tree instead.
+    Build against the Avalonia fork source tree cloned by build.sh by default.
+    Pass UseLocalAvalonia=false to use released Avalonia packages instead.
   -->
   <PropertyGroup>
-    <UseLocalAvalonia Condition="'$(UseLocalAvalonia)' == ''">false</UseLocalAvalonia>
-    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.3.999</AvaloniaVersion>
+    <UseLocalAvalonia Condition="'$(UseLocalAvalonia)' == ''">true</UseLocalAvalonia>
+    <!-- Only used to pin DataGrid's transitive Avalonia dependency when
+         building from source, and to resolve package references otherwise. -->
+    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.1.6</AvaloniaVersion>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(UseLocalAvalonia)' == 'true'">

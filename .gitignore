@@ -373,3 +373,4 @@ VPet-Simulator.Windows/mod/0001_ModMaker
 /VPet-Simulator.Windows/mod/OnlineVPet
 /examples
 dist/
+.avalonia/
