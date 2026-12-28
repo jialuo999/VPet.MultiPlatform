@@ -1,0 +1,54 @@
+<Project>
+  <!--
+    Build against the published Avalonia layer-shell fork packages by default.
+    Pass UseLocalAvalonia=true and AvaloniaSourceRoot to develop against a
+    local Avalonia working tree instead.
+  -->
+  <PropertyGroup>
+    <UseLocalAvalonia Condition="'$(UseLocalAvalonia)' == ''">false</UseLocalAvalonia>
+    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.3.999</AvaloniaVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UseLocalAvalonia)' == 'true'">
+    <PackageReference Remove="Avalonia;Avalonia.Desktop;Avalonia.Wayland;Avalonia.Themes.Simple;Avalonia.Themes.Fluent;Avalonia.Fonts.Inter;Avalonia.Markup.Xaml" />
+
+    <!-- DataGrid depends on the Avalonia package. Pin that dependency without
+         importing its binaries or build props; Avalonia comes from source below. -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" ExcludeAssets="all" PrivateAssets="all" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/packages/Avalonia/Avalonia.csproj" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/tools/Avalonia.Generators/Avalonia.Generators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalAvalonia)' == 'true' and '$(MSBuildProjectName)' == 'VPet-Simulator.MutiPlatform'">
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Desktop/Avalonia.Desktop.csproj" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Wayland/Avalonia.Wayland.csproj" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Themes.Simple/Avalonia.Themes.Simple.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalAvalonia)' == 'true' and '$(MSBuildProjectName)' == 'VPet.Solution.MultiPlatform'">
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Desktop/Avalonia.Desktop.csproj" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Themes.Fluent/Avalonia.Themes.Fluent.csproj" />
+    <ProjectReference Include="$(AvaloniaSourceRoot)/src/Avalonia.Fonts.Inter/Avalonia.Fonts.Inter.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalAvalonia)' != 'true'">
+    <PackageReference Update="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Wayland" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Themes.Simple" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageReference Update="Avalonia.Markup.Xaml" Version="$(AvaloniaVersion)" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(UseLocalAvalonia)' == 'true'">
+    <AvaloniaMainPackageVersion>12.3.999</AvaloniaMainPackageVersion>
+    <EnableAvaloniaXamlCompilation>true</EnableAvaloniaXamlCompilation>
+  </PropertyGroup>
+
+  <Import Project="$(AvaloniaSourceRoot)/build/BuildTargets.targets"
+          Condition="'$(UseLocalAvalonia)' == 'true' and Exists('$(AvaloniaSourceRoot)/build/BuildTargets.targets')" />
+  <Import Project="$(AvaloniaSourceRoot)/src/tools/Avalonia.Generators/Avalonia.Generators.props"
+          Condition="'$(UseLocalAvalonia)' == 'true'" />
+</Project>

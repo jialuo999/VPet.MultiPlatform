@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia" Version="12.3.999" />
     <PackageReference Include="LinePutScript" Version="1.11.10" />
     <!-- WPF 翻译库依赖 PresentationFramework 和 System.Xaml。宿主统一使用跨平台库的翻译状态。 -->
     <PackageReference Include="LinePutScript.Localization" Version="1.1.0" />
