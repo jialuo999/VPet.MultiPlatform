@@ -1,10 +1,11 @@
-> **Fork 声明**
-> 原仓库：[LorisYounger/VPet.MultiPlatform](https://github.com/LorisYounger/VPet.MultiPlatform)。本仓库为其 fork，主要改动为 Wayland `zwlr_layer_shell_v1` 分层窗口支持及鼠标穿透小标相关适配。
-> 本 fork 构建：`git clone --recurse-submodules https://github.com/jialuo999/VPet.MultiPlatform.git`，安装 .NET 10 SDK 后运行 `./build.sh` 拉取固定提交的 [jialuo999/Avalonia](https://github.com/jialuo999/Avalonia) 源码，再执行 `dotnet build`。跨平台端通过 `ProjectReference` 直接编译该 Avalonia fork（MIT，保留原版权声明与 NOTICE），不依赖任何非官方 NuGet 包。
-> 改用已有本地 Avalonia 源码树：`dotnet build VPet.MultiPlatform.slnx -p:AvaloniaSourceRoot=<本地 Avalonia 源码目录>`，无需用户级配置。
-> 代码仍为 Apache License 2.0；内置官方桌宠动画与图片资源版权归虚拟主播模拟器制作组所有，使用和分发遵守本体仓库的动画版权声明与授权。
-> 分割线以下为原仓库 README 原文，未作任何更改；本 fork 的构建与说明以本声明为准。
+## **Fork 声明**
+> 原仓库：[LorisYounger/VPet.MultiPlatform](https://github.com/LorisYounger/VPet.MultiPlatform)。本仓库为其 fork，添加了 niri 窗口的适配
+> 直接安装：下载打包好的压缩包，运行 `./install_vpet.sh`直接安装，或者运行 `./install_vpet.sh -h`查看自定义选项；运行`uninstall_vpet.sh`卸载该补丁版本，或者运行 `./unintall_vpet.sh -h`查看自定义选项。
+> 下载源码自行编译: 确保系统安装了 .NET 10 SDK ，运行 `./build.sh` 拉取修改后的 [Avalonia](https://github.com/jialuo999/Avalonia) 源码，再执行 `dotnet run -r linux-x64 VPet-Simulator.MutiPlatform/VPet-Simulator.MutiPlatform.csproj` 
+> 遵循原仓库的 Apache License 2.0；内置官方桌宠动画与图片资源版权归虚拟主播模拟器制作组所有，使用和分发遵守本体仓库的动画版权声明与授权。
 
+
+## 原仓库 README
 ---
 
 # VPet.MultiPlatform
