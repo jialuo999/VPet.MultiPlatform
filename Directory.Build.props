@@ -1,12 +1,14 @@
 <Project>
   <PropertyGroup>
-    <!-- Defaults to published Avalonia packages. Pass UseLocalAvalonia=true
-         and AvaloniaSourceRoot to build against a sibling Avalonia source tree. -->
+    <!-- Builds against the Avalonia fork source tree cloned by build.sh by default.
+         Pass UseLocalAvalonia=false to use released Avalonia packages instead, or
+         AvaloniaSourceRoot to point at an existing local checkout. -->
     <VPetRoot Condition="'$(VPetRoot)' == '' and Exists('$(MSBuildThisFileDirectory)../VPet-Simulator.Core/Handle/GameSave.cs')">$(MSBuildThisFileDirectory)..</VPetRoot>
     <UseVPetSubmodule Condition="'$(VPetRoot)' == ''">true</UseVPetSubmodule>
     <VPetRoot Condition="'$(UseVPetSubmodule)' == 'true'">$(MSBuildThisFileDirectory)VPet</VPetRoot>
-    <UseLocalAvalonia Condition="'$(UseLocalAvalonia)' == ''">false</UseLocalAvalonia>
+    <UseLocalAvalonia Condition="'$(UseLocalAvalonia)' == ''">true</UseLocalAvalonia>
+    <AvaloniaSourceRoot Condition="'$(AvaloniaSourceRoot)' == '' and Exists('$(MSBuildThisFileDirectory).avalonia/Avalonia.slnx')">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory).avalonia'))</AvaloniaSourceRoot>
     <AvaloniaSourceRoot Condition="'$(AvaloniaSourceRoot)' == '' and Exists('$(MSBuildThisFileDirectory)../../Avalonia/Avalonia.slnx')">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../Avalonia'))</AvaloniaSourceRoot>
-    <AvaloniaSourceRoot Condition="'$(AvaloniaSourceRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../Avalonia'))</AvaloniaSourceRoot>
+    <AvaloniaSourceRoot Condition="'$(AvaloniaSourceRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory).avalonia'))</AvaloniaSourceRoot>
   </PropertyGroup>
 </Project>
