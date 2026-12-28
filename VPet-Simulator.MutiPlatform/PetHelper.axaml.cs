@@ -1,7 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.Wayland;
 using LinePutScript.Localization;
 using System;
 using System.Linq;
@@ -26,6 +28,7 @@ namespace VPet_Simulator.MutiPlatform
                 Dispatcher.UIThread.Invoke(() => { Opacity = 0.4; });
         }
         public PetHelper(MainWindow mw)
+            : base(PetWindowPlatformFactory.CreateHelperImpl(50 * mw.Set.ZoomLevel, 50 * mw.Set.ZoomLevel))
         {
             InitializeComponent();
             this.mw = mw;
@@ -53,6 +56,9 @@ namespace VPet_Simulator.MutiPlatform
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
             isclick = true;
+            pressPointer = e.GetPosition(this);
+            dragStartX = x;
+            dragStartY = y;
             Task.Run(() =>
             {
                 Thread.Sleep(200);
@@ -64,7 +70,11 @@ namespace VPet_Simulator.MutiPlatform
                             {
                                 try
                                 {
-                                    BeginMoveDrag(e);
+                                    // Wayland layer 窗口的 BeginMoveDrag 是空实现，按相对位移移动。
+                                    layerDragActive = PlatformImpl?.TryGetFeature(typeof(IWaylandLayerPositioningFeature))
+                                        is IWaylandLayerPositioningFeature;
+                                    if (!layerDragActive)
+                                        BeginMoveDrag(e);
                                 }
                                 catch { }
                                 isdragmove = Opacity == 0.8;
@@ -82,10 +92,24 @@ namespace VPet_Simulator.MutiPlatform
         }
         bool? isdragmove = null;
         bool isclick = false;
+        bool layerDragActive;
+        Point pressPointer;
+        double dragStartX;
+        double dragStartY;
         double x;
         double y;
+        private void Image_MouseMove(object? sender, PointerEventArgs e)
+        {
+            if (!layerDragActive || !isdragmove.HasValue)
+                return;
+            var pointer = e.GetPosition(this);
+            x = dragStartX + (pointer.X - pressPointer.X);
+            y = dragStartY + (pointer.Y - pressPointer.Y);
+            SetLocation();
+        }
         private void Image_MouseLeftButtonUp(object? sender, PointerReleasedEventArgs e)
         {
+            layerDragActive = false;
             if (e.InitialPressMouseButton != MouseButton.Left)
                 return;
             isclick = false;
@@ -94,8 +118,6 @@ namespace VPet_Simulator.MutiPlatform
                 Cursor = new Cursor(StandardCursorType.Arrow);
                 SetOpacity(isdragmove.Value);
                 isdragmove = null;
-                x = Left - mw.Left;
-                y = Top - mw.Top;
                 mw.Set.PetHelpLeft = Math.Max(Math.Min(x / mw.Width, 1.1), -.1);
                 mw.Set.PetHelpTop = Math.Max(Math.Min(y / mw.Width, 1.1), -.1);
 
