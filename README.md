@@ -1,7 +1,13 @@
 ## **Fork 声明**
-> 原仓库：[LorisYounger/VPet.MultiPlatform](https://github.com/LorisYounger/VPet.MultiPlatform)。本仓库为其 fork，添加了 niri 窗口的适配
-> 直接安装：下载打包好的压缩包，运行 `./install_vpet.sh`直接安装，或者运行 `./install_vpet.sh -h`查看自定义选项；运行`uninstall_vpet.sh`卸载该补丁版本，或者运行 `./unintall_vpet.sh -h`查看自定义选项。
-> 下载源码自行编译: 确保系统安装了 .NET 10 SDK ，运行 `./build.sh` 拉取修改后的 [Avalonia](https://github.com/jialuo999/Avalonia) 源码，再执行 `dotnet run -r linux-x64 VPet-Simulator.MutiPlatform/VPet-Simulator.MutiPlatform.csproj` 
+
+**原仓库**：[LorisYounger/VPet.MultiPlatform](https://github.com/LorisYounger/VPet.MultiPlatform)。本仓库为其 fork，添加了 wayland 桌面环境的相关适配
+
+**直接安装**：下载打包好的压缩包，运行脚本 `install_vpet.sh`直接安装，或者运行```./install_vpet.sh -h```查看自定义选项；运行脚本`uninstall_vpet.sh`卸载该补丁版本，或者运行 ```./unintall_vpet.sh -h```查看自定义选项。
+
+**下载源码自行编译**: 确保系统安装了 .NET 10 SDK ，运行 `./build.sh` 拉取修改后的 [Avalonia](https://github.com/jialuo999/Avalonia) 源码，再执行 
+```dotnet run -r linux-x64 VPet-Simulator.MutiPlatform/VPet-Simulator.MutiPlatform.csproj wayland```
+编译并运行
+
 > 遵循原仓库的 Apache License 2.0；内置官方桌宠动画与图片资源版权归虚拟主播模拟器制作组所有，使用和分发遵守本体仓库的动画版权声明与授权。
 
 

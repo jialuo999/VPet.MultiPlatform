@@ -59,6 +59,7 @@ namespace VPet_Simulator.MutiPlatform
             pressPointer = e.GetPosition(this);
             dragStartX = x;
             dragStartY = y;
+            fixedGrabOrigin = WindowPositioning.UseGrabRelativeWindowDrag(this);
             Task.Run(() =>
             {
                 Thread.Sleep(200);
@@ -93,6 +94,7 @@ namespace VPet_Simulator.MutiPlatform
         bool? isdragmove = null;
         bool isclick = false;
         bool layerDragActive;
+        bool fixedGrabOrigin;
         Point pressPointer;
         double dragStartX;
         double dragStartY;
@@ -103,8 +105,11 @@ namespace VPet_Simulator.MutiPlatform
             if (!layerDragActive || !isdragmove.HasValue)
                 return;
             var pointer = e.GetPosition(this);
-            x = dragStartX + (pointer.X - pressPointer.X);
-            y = dragStartY + (pointer.Y - pressPointer.Y);
+            // niri 原点锁在按下时，用绝对定位；KWin 等原点跟随 surface，累加到当前位置。
+            var originX = fixedGrabOrigin ? dragStartX : x;
+            var originY = fixedGrabOrigin ? dragStartY : y;
+            x = originX + (pointer.X - pressPointer.X);
+            y = originY + (pointer.Y - pressPointer.Y);
             SetLocation();
         }
         private void Image_MouseLeftButtonUp(object? sender, PointerReleasedEventArgs e)
