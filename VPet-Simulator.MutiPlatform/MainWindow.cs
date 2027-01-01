@@ -655,9 +655,12 @@ public partial class MainWindow
         };
         NotifyIcon_TopMost.Click += (x, y) =>
         {
-            Topmost = NotifyIcon_TopMost.IsChecked;
+            Topmost = !Topmost;
+            Set.TopMost = Topmost;
+            NotifyIcon_TopMost.IsChecked = Topmost;
             if (petHelper != null)
                 petHelper.Topmost = Topmost;
+            winSetting?.RefreshTopMostState();
         };
         m_menu.Items.Add(NotifyIcon_TopMost);
         var tutorial = new NativeMenuItem("操作教程".Translate());

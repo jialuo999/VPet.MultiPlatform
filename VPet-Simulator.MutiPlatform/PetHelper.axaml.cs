@@ -153,6 +153,8 @@ namespace VPet_Simulator.MutiPlatform
             Topmost = mw.Topmost;
             //同步托盘图标菜单中「置于顶层」选项的选中状态
             mw.NotifyIcon_TopMost.IsChecked = mw.Topmost;
+            mw.Set.TopMost = mw.Topmost;
+            mw.winSetting?.RefreshTopMostState();
 
             if (mw.Topmost == true && mw.HitThrough == true)
                 mw.SetTransparentHitThrough();

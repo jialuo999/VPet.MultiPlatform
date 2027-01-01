@@ -1348,7 +1348,7 @@ private static async Task DeleteWorkshopDraftAsync(CoreMOD mods, ulong draftItem
                 TopMostBox_Unchecked(sender, e);
                 return;
             }
-            mw.Set.TopMost = true;
+            mw.Set.SetTopMost(true);
             mw.NotifyIcon_TopMost.IsChecked = true;
         }
 
@@ -1356,7 +1356,7 @@ private static async Task DeleteWorkshopDraftAsync(CoreMOD mods, ulong draftItem
         {
             if (!AllowChange)
                 return;
-            mw.Set.TopMost = false;
+            mw.Set.SetTopMost(false);
             mw.NotifyIcon_TopMost.IsChecked = false;
         }
 
@@ -1820,6 +1820,23 @@ private static async Task DeleteWorkshopDraftAsync(CoreMOD mods, ulong draftItem
             try
             {
                 HitThroughBox.IsChecked = mw.HitThrough;
+            }
+            finally
+            {
+                AllowChange = allowChange;
+            }
+        }
+
+        /// <summary>
+        /// 外部入口 (托盘 / PetHelper 右键) 切换置顶后, 回写设置面板勾选框并同步触发后续处理
+        /// </summary>
+        internal void RefreshTopMostState()
+        {
+            var allowChange = AllowChange;
+            AllowChange = false;
+            try
+            {
+                TopMostBox.IsChecked = mw.Set.TopMost;
             }
             finally
             {
