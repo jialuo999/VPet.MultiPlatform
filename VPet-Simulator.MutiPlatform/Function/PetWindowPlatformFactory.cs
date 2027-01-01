@@ -20,7 +20,7 @@ internal static class PetWindowPlatformFactory
 
     public static IWindowImpl CreateHelperImpl(double width, double height) => CreateLayerOrNormal(new LayerShellOptions
     {
-        Layer = LayerShellLayer.Overlay,
+        Layer = LayerShellLayer.Top,
         Anchor = LayerShellAnchor.Top | LayerShellAnchor.Left,
         ExclusiveZone = -1,
         KeyboardInteractivity = LayerShellKeyboardInteractivity.None,

@@ -656,6 +656,8 @@ public partial class MainWindow
         NotifyIcon_TopMost.Click += (x, y) =>
         {
             Topmost = NotifyIcon_TopMost.IsChecked;
+            if (petHelper != null)
+                petHelper.Topmost = Topmost;
         };
         m_menu.Items.Add(NotifyIcon_TopMost);
         var tutorial = new NativeMenuItem("操作教程".Translate());
@@ -1064,6 +1066,7 @@ public partial class MainWindow
     public void LoadPetHelper()
     {
         petHelper = new PetHelper(this);
+        petHelper.Topmost = Set.TopMost;
         //跨平台: Windows 版是显示后用 GWL_HWNDPARENT 挂到桌宠窗口上, 这里直接以桌宠为属主显示
         petHelper.Show(this);
     }

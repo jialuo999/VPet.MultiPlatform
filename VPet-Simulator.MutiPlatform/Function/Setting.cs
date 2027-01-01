@@ -621,6 +621,8 @@ namespace VPet_Simulator.MutiPlatform
         {
             TopMost = topMost;
             mw.Topmost = topMost;
+            if (mw.petHelper != null)
+                mw.petHelper.Topmost = topMost;
         }
 
         public void SetLanguage(string language)

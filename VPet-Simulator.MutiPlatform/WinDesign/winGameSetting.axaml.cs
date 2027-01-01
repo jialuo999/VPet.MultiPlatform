@@ -1323,6 +1323,8 @@ private static async Task DeleteWorkshopDraftAsync(CoreMOD mods, ulong draftItem
         private void WindowX_Closing(object? sender, WindowClosingEventArgs e)
         {
             mw.Topmost = mw.Set.TopMost;
+            if (mw.petHelper != null)
+                mw.petHelper.Topmost = mw.Topmost;
             e.Cancel = mw.CloseConfirm;
             voicetimer.Stop();
             Hide();

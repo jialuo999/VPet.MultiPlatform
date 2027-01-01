@@ -150,6 +150,7 @@ namespace VPet_Simulator.MutiPlatform
         private void WindowX_MouseRightButtonDown(object? sender, PointerPressedEventArgs e)
         {
             mw.Topmost = !mw.Topmost;
+            Topmost = mw.Topmost;
             //同步托盘图标菜单中「置于顶层」选项的选中状态
             mw.NotifyIcon_TopMost.IsChecked = mw.Topmost;
 
